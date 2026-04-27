@@ -1,0 +1,325 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --font:'Geist',sans-serif;
+    --mono:'Geist Mono',monospace;
+  }
+  body{background:transparent}
+  .shell{
+    font-family:var(--font);
+    background:var(--color-background-primary);
+    border:0.5px solid var(--color-border-tertiary);
+    border-radius:var(--border-radius-lg);
+    overflow:hidden;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 16px;
+    border-bottom:0.5px solid var(--color-border-tertiary);
+    background:var(--color-background-secondary);
+  }
+  .dots{display:flex;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .dot-r{background:#ff5f57}
+  .dot-y{background:#febc2e}
+  .dot-g{background:#28c840}
+  .breadcrumb{
+    display:flex;align-items:center;gap:4px;
+    font-size:13px;color:var(--color-text-secondary);
+    font-family:var(--mono);
+    flex:1;
+  }
+  .breadcrumb span{cursor:pointer;color:var(--color-text-primary);opacity:0.5}
+  .breadcrumb span:hover{opacity:1}
+  .breadcrumb span.active{opacity:1;font-weight:500}
+  .breadcrumb-sep{opacity:0.3;font-size:11px}
+  .search-wrap{
+    display:flex;align-items:center;gap:8px;
+    background:var(--color-background-tertiary);
+    border:0.5px solid var(--color-border-tertiary);
+    border-radius:var(--border-radius-md);
+    padding:6px 10px;
+    font-size:13px;
+  }
+  .search-wrap input{
+    background:transparent;border:none;outline:none;
+    color:var(--color-text-primary);font-family:var(--mono);font-size:12px;
+    width:140px;
+  }
+  .search-wrap input::placeholder{color:var(--color-text-tertiary)}
+  .search-icon{color:var(--color-text-tertiary);font-size:11px;opacity:0.6}
+
+  .header-row{
+    display:grid;
+    grid-template-columns:32px 1fr 90px 100px 80px;
+    gap:0 12px;
+    padding:6px 16px;
+    border-bottom:0.5px solid var(--color-border-tertiary);
+    background:var(--color-background-secondary);
+  }
+  .header-row span{
+    font-size:10px;text-transform:uppercase;letter-spacing:0.08em;
+    color:var(--color-text-tertiary);font-weight:500;cursor:pointer;
+    user-select:none;
+  }
+  .header-row span:hover{color:var(--color-text-secondary)}
+
+  .rows{min-height:200px}
+  .row{
+    display:grid;
+    grid-template-columns:32px 1fr 90px 100px 80px;
+    gap:0 12px;
+    padding:0 16px;
+    align-items:center;
+    height:40px;
+    border-bottom:0.5px solid var(--color-border-tertiary);
+    cursor:pointer;
+    transition:background 0.1s;
+  }
+  .row:last-child{border-bottom:none}
+  .row:hover{background:var(--color-background-secondary)}
+  .row.selected{background:var(--color-background-info)}
+
+  .icon{
+    width:24px;height:24px;border-radius:5px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;flex-shrink:0;
+  }
+  .icon-folder{background:#febc2e22;color:#ba7517}
+  .icon-img{background:#28c84022;color:#3b6d11}
+  .icon-pdf{background:#ff5f5722;color:#a32d2d}
+  .icon-zip{background:#7f77dd22;color:#534ab7}
+  .icon-doc{background:#378add22;color:#185fa5}
+  .icon-txt{background:#88878022;color:#5f5e5a}
+  .icon-vid{background:#d4537e22;color:#993556}
+  .icon-audio{background:#ef9f2722;color:#854f0b}
+
+  .name{
+    font-size:13px;font-weight:400;
+    color:var(--color-text-primary);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .name.folder{font-weight:500}
+  .size{font-size:12px;color:var(--color-text-tertiary);font-family:var(--mono);text-align:right}
+  .date{font-size:12px;color:var(--color-text-tertiary);font-family:var(--mono)}
+  .badge{
+    font-size:10px;font-weight:500;padding:2px 7px;
+    border-radius:4px;font-family:var(--mono);
+    text-transform:uppercase;letter-spacing:0.04em;
+    width:fit-content;
+  }
+
+  .statusbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 16px;
+    background:var(--color-background-secondary);
+    border-top:0.5px solid var(--color-border-tertiary);
+    font-size:11px;color:var(--color-text-tertiary);font-family:var(--mono);
+  }
+  .statusbar-actions{display:flex;gap:12px}
+  .statusbar-actions button{
+    font-size:11px;font-family:var(--mono);
+    background:none;border:0.5px solid var(--color-border-secondary);
+    color:var(--color-text-secondary);border-radius:4px;
+    padding:3px 8px;cursor:pointer;
+  }
+  .statusbar-actions button:hover{background:var(--color-background-primary)}
+  .empty{
+    padding:48px 16px;text-align:center;
+    font-size:13px;color:var(--color-text-tertiary);
+  }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">File directory listing interface with navigation, search, and file previews</h2>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="dots">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+    </div>
+    <div class="breadcrumb" id="breadcrumb">
+      <span onclick="nav(null,'root')">/</span>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" placeholder="search files..." id="searchInput" oninput="filterRows()">
+    </div>
+  </div>
+
+  <div class="header-row">
+    <span></span>
+    <span onclick="sortBy('name')">name</span>
+    <span onclick="sortBy('size')">size</span>
+    <span onclick="sortBy('date')">modified</span>
+    <span>type</span>
+  </div>
+
+  <div class="rows" id="rows"></div>
+
+  <div class="statusbar">
+    <span id="status">12 items</span>
+    <div class="statusbar-actions">
+      <button onclick="copyLink()">copy link</button>
+      <button onclick="downloadAll()">download all</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const fs = {
+  root: [
+    {type:'folder',name:'Projects',modified:'Apr 24, 2026',size:'—',children:'projects'},
+    {type:'folder',name:'Design Assets',modified:'Apr 22, 2026',size:'—',children:'design'},
+    {type:'folder',name:'Documents',modified:'Apr 20, 2026',size:'—',children:'docs'},
+    {type:'pdf',name:'annual-report-2025.pdf',modified:'Apr 18, 2026',size:'4.2 MB'},
+    {type:'img',name:'hero-banner.png',modified:'Apr 17, 2026',size:'1.8 MB'},
+    {type:'zip',name:'source-v2.1.zip',modified:'Apr 15, 2026',size:'38.6 MB'},
+    {type:'vid',name:'product-demo.mp4',modified:'Apr 12, 2026',size:'214 MB'},
+    {type:'doc',name:'onboarding-guide.docx',modified:'Apr 10, 2026',size:'892 KB'},
+    {type:'txt',name:'README.md',modified:'Apr 8, 2026',size:'12 KB'},
+    {type:'audio',name:'podcast-ep01.mp3',modified:'Apr 6, 2026',size:'67.3 MB'},
+    {type:'img',name:'team-photo.jpg',modified:'Apr 4, 2026',size:'5.1 MB'},
+    {type:'zip',name:'assets-backup.tar.gz',modified:'Apr 2, 2026',size:'1.1 GB'},
+  ],
+  projects:[
+    {type:'folder',name:'Web App',modified:'Apr 24, 2026',size:'—',children:'webapp'},
+    {type:'folder',name:'Mobile App',modified:'Apr 21, 2026',size:'—',children:'mobile'},
+    {type:'txt',name:'roadmap.md',modified:'Apr 19, 2026',size:'8 KB'},
+    {type:'doc',name:'spec-v3.docx',modified:'Apr 14, 2026',size:'344 KB'},
+  ],
+  design:[
+    {type:'img',name:'logo-final.svg',modified:'Apr 22, 2026',size:'24 KB'},
+    {type:'img',name:'brand-kit.png',modified:'Apr 20, 2026',size:'9.2 MB'},
+    {type:'zip',name:'icons.zip',modified:'Apr 18, 2026',size:'2.1 MB'},
+    {type:'pdf',name:'style-guide.pdf',modified:'Apr 15, 2026',size:'6.8 MB'},
+  ],
+  docs:[
+    {type:'doc',name:'legal-terms.docx',modified:'Apr 20, 2026',size:'128 KB'},
+    {type:'pdf',name:'privacy-policy.pdf',modified:'Apr 18, 2026',size:'240 KB'},
+    {type:'txt',name:'changelog.txt',modified:'Apr 10, 2026',size:'44 KB'},
+  ],
+  webapp:[
+    {type:'zip',name:'webapp-src.zip',modified:'Apr 24, 2026',size:'12.4 MB'},
+    {type:'txt',name:'INSTALL.md',modified:'Apr 22, 2026',size:'6 KB'},
+  ],
+  mobile:[
+    {type:'zip',name:'mobile-src.zip',modified:'Apr 21, 2026',size:'8.8 MB'},
+    {type:'doc',name:'api-docs.docx',modified:'Apr 19, 2026',size:'210 KB'},
+  ],
+};
+
+const iconMap={folder:'📁',img:'🖼',pdf:'📄',zip:'🗜',doc:'📝',txt:'📃',vid:'🎬',audio:'🎵'};
+const classMap={folder:'icon-folder',img:'icon-img',pdf:'icon-pdf',zip:'icon-zip',doc:'icon-doc',txt:'icon-txt',vid:'icon-vid',audio:'icon-audio'};
+const extMap={img:'image',pdf:'pdf',zip:'archive',doc:'document',txt:'text',vid:'video',audio:'audio',folder:'folder'};
+
+let stack=[{id:'root',label:'home'}];
+let currentSort={key:'name',dir:1};
+let currentItems=[];
+
+function getItems(){return fs[stack[stack.length-1].id]||[]}
+
+function renderBreadcrumb(){
+  const bc=document.getElementById('breadcrumb');
+  bc.innerHTML='';
+  stack.forEach((seg,i)=>{
+    const s=document.createElement('span');
+    s.textContent=seg.label;
+    if(i===stack.length-1)s.classList.add('active');
+    else s.onclick=()=>navToIndex(i);
+    bc.appendChild(s);
+    if(i<stack.length-1){
+      const sep=document.createElement('span');
+      sep.className='breadcrumb-sep';
+      sep.textContent=' / ';
+      bc.appendChild(sep);
+    }
+  });
+}
+
+function nav(e,childId,label){
+  if(e){e.stopPropagation();}
+  stack.push({id:childId,label:label});
+  document.getElementById('searchInput').value='';
+  render();
+}
+function navToIndex(i){
+  stack=stack.slice(0,i+1);
+  render();
+}
+
+function sortBy(key){
+  if(currentSort.key===key)currentSort.dir*=-1;
+  else{currentSort={key,dir:1}}
+  render();
+}
+
+function filterRows(){render();}
+
+function render(){
+  renderBreadcrumb();
+  let items=[...getItems()];
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  if(q)items=items.filter(i=>i.name.toLowerCase().includes(q));
+
+  items.sort((a,b)=>{
+    let av=a[currentSort.key]||'',bv=b[currentSort.key]||'';
+    if(a.type==='folder'&&b.type!=='folder')return -1;
+    if(b.type==='folder'&&a.type!=='folder')return 1;
+    return av<bv?-currentSort.dir:av>bv?currentSort.dir:0;
+  });
+  currentItems=items;
+
+  const rows=document.getElementById('rows');
+  if(!items.length){
+    rows.innerHTML='<div class="empty">no files found</div>';
+    document.getElementById('status').textContent='0 items';
+    return;
+  }
+
+  rows.innerHTML=items.map((item,idx)=>{
+    const ext=extMap[item.type]||item.type;
+    const badgeColor=item.type==='folder'?'background:#febc2e22;color:#854f0b':
+      item.type==='img'?'background:#28c84022;color:#3b6d11':
+      item.type==='pdf'?'background:#ff5f5722;color:#a32d2d':
+      item.type==='zip'?'background:#7f77dd22;color:#534ab7':
+      item.type==='vid'?'background:#d4537e22;color:#993556':
+      item.type==='audio'?'background:#ef9f2722;color:#854f0b':
+      'background:#88878022;color:#5f5e5a';
+    return `<div class="row" onclick="${item.children?`nav(event,'${item.children}','${item.name}')`:''}" data-idx="${idx}">
+      <div class="icon ${classMap[item.type]||''}">${iconMap[item.type]||'📄'}</div>
+      <div class="name${item.type==='folder'?' folder':''}">${item.name}</div>
+      <div class="size">${item.size}</div>
+      <div class="date">${item.modified}</div>
+      <div><span class="badge" style="${badgeColor}">${ext}</span></div>
+    </div>`;
+  }).join('');
+
+  const folders=items.filter(i=>i.type==='folder').length;
+  const files=items.length-folders;
+  let s='';
+  if(folders)s+=`${folders} folder${folders>1?'s':''}`;
+  if(files)s+=(folders?' · ':'')+`${files} file${files>1?'s':''}`;
+  document.getElementById('status').textContent=s||'empty';
+}
+
+function copyLink(){
+  const url=window.location.href;
+  navigator.clipboard?.writeText(url).catch(()=>{});
+  const btn=event.target;
+  btn.textContent='copied!';
+  setTimeout(()=>btn.textContent='copy link',1500);
+}
+function downloadAll(){
+  const btn=event.target;
+  btn.textContent='preparing...';
+  setTimeout(()=>btn.textContent='download all',1500);
+}
+
+render();
+</script>
