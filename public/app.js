@@ -1,3 +1,4 @@
+
 // File type configurations
 const FILE_TYPES = {
     folder: { icon: 'folder', color: '#f59e0b' },
@@ -37,7 +38,7 @@ let viewMode = 'list';
 let sortBy = 'name';
 let searchQuery = '';
 let selectedFile = null;
-let allFiles = []; // Will store data from server
+let allFiles = [];
 
 // DOM Elements
 const fileListEl = document.getElementById('fileList');
@@ -113,10 +114,6 @@ function showToast(message) {
 // =================
 
 async function fetchFiles(dir = '/') {
-    // Strip leading slash for the API if needed, or keep consistent with server logic
-    // The server logic provided expects paths relative to shared_dir (e.g. "" or "subfolder")
-    // But the frontend uses paths starting with "/".
-    // Let's strip the leading "/" for the API request to match simple path.resolve logic
     const apiPath = dir.startsWith('/') ? dir.substring(1) : dir;
 
     try {
@@ -125,11 +122,7 @@ async function fetchFiles(dir = '/') {
 
         const data = await res.json();
 
-        // Process data: The server sends 'path' as the download URL (e.g. /files/folder/file.txt)
-        // We need a 'navPath' for navigation (e.g. /folder)
         allFiles = data.map(f => {
-            // If it's a folder, the navigation path is the file path minus the "/files" prefix
-            // and we ensure it starts with /
             let navPath = f.path;
             if (f.type === 'folder') {
                 navPath = f.path.replace(/^\/files/, '') || '/';
@@ -402,7 +395,6 @@ function init() {
         btn.addEventListener('click', () => {
             const action = btn.dataset.action;
             if (selectedFile) {
-                // Find the file object to get the correct download path
                 const fileObj = allFiles.find(f => f.name === selectedFile);
                 const fileUrl = fileObj ? fileObj.path : selectedFile;
 
@@ -411,17 +403,20 @@ function init() {
                         if (fileObj && fileObj.type === 'folder') {
                             showToast('Cannot download folders');
                         } else {
-                            window.open(fileUrl, '_blank');
+                            // --- MODIFICATION: Force download instead of opening ---
+                            const link = document.createElement('a');
+                            link.href = fileUrl;
+                            link.download = selectedFile; // Forces download
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            // --------------------------------------------------
                             showToast(`Downloading ${selectedFile}...`);
                         }
                         break;
                     case 'copy-link':
                         navigator.clipboard.writeText(`${window.location.origin}${fileUrl}`);
                         showToast('Link copied to clipboard');
-                        break;
-                    case 'delete':
-                        // Note: Delete API not implemented in the simple server
-                        showToast(`${selectedFile} deleted (simulated)`);
                         break;
                 }
             }
