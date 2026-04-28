@@ -1,0 +1,13 @@
+node_modules
+
+# The shared folder is bind-mounted at runtime, not baked into the image
+shared
+
+Dockerfile
+compose.yaml
+.dockerignore
+
+.git
+.gitignore
+.env*
+*.log

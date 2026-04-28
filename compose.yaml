@@ -1,0 +1,28 @@
+name: dirlis
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Target the final stage explicitly — useful if you ever add a
+      # separate 'dev' stage later without changing this file.
+      target: runner
+
+    container_name: dirlis-container
+
+    restart: unless-stopped
+
+    ports:
+      # HOST:CONTAINER — change the left side to expose on a different host port
+      - "3099:3000"
+
+    volumes:
+      # Bind mount: edits to ./shared on the host are reflected instantly
+      # inside the container without rebuilding the image.
+      - type: bind
+        source: ./shared
+        target: /app/shared
+
+    environment:
+      NODE_ENV: production
